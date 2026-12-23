@@ -11,12 +11,22 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glm)
 
+set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+        glfw
+        GIT_REPOSITORY https://github.com/glfw/glfw.git
+        GIT_TAG        3.5.1
+)
+FetchContent_MakeAvailable(glfw)
+
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
 set(ASSIMP_WARNINGS_AS_ERRORS OFF CACHE BOOL "" FORCE)
-
 FetchContent_Declare(
         assimp
         GIT_REPOSITORY https://github.com/assimp/assimp.git
@@ -37,14 +47,11 @@ target_include_directories(glkit PUBLIC
 )
 
 target_link_libraries(glkit PUBLIC
-        OpenGL:GL
+        OpenGL::GL
         glm::glm
+        glfw
         assimp::assimp
         ${CMAKE_DL_LIBS}
 )
 
 target_compile_features(glkit PUBLIC cxx_std_17)
-
-set(CMAKE_CXX_STANDARD 23)
-
-#add_executable(glkit)
