@@ -10,8 +10,24 @@
 #include "mesh.h"
 #include <glad/glad.h>
 
+enum Basic_Model {
+    NONE,
+    CUBE
+};
+
 class Model {
 public:
+    Model(Basic_Model basic_model) {
+        if (basic_model == NONE) {
+            std::cout << "Basic model is not loaded (BASIC MODEL = NONE)" << std::endl;
+            return;
+        }
+
+        if (basic_model == CUBE) {
+            loadCubeModel();
+        }
+    }
+
     Model(std::string const &path) {
         loadModel(path);
     }
@@ -169,5 +185,54 @@ private:
         }
 
         return textureID;
+    }
+
+    void loadCubeModel() {
+        struct Face { glm::vec3 n, u, v; };
+        const Face faces[6] = {
+            {{ 0,  0,  1}, { 1, 0,  0}, {0, 1,  0}}, // front
+            {{ 0,  0, -1}, {-1, 0,  0}, {0, 1,  0}}, // back
+            {{ 1,  0,  0}, { 0, 0, -1}, {0, 1,  0}}, // right
+            {{-1,  0,  0}, { 0, 0,  1}, {0, 1,  0}}, // left
+            {{ 0,  1,  0}, { 1, 0,  0}, {0, 0, -1}}, // top
+            {{ 0, -1,  0}, { 1, 0,  0}, {0, 0,  1}}  // bottom
+        };
+
+        std::vector<Vertex> vertices;
+        std::vector<unsigned int> indices;
+
+        for (const Face &f : faces) {
+            unsigned int base = static_cast<unsigned int>(vertices.size());
+            glm::vec3 c = f.n * 0.5f;
+            glm::vec3 u = f.u * 0.5f;
+            glm::vec3 v = f.v * 0.5f;
+
+            vertices.push_back({c - u - v, f.n, {0.0f, 1.0f}});
+            vertices.push_back({c + u - v, f.n, {1.0f, 1.0f}});
+            vertices.push_back({c + u + v, f.n, {1.0f, 0.0f}});
+            vertices.push_back({c - u + v, f.n, {0.0f, 0.0f}});
+
+            for (unsigned int i : {0u, 1u, 2u, 2u, 3u, 0u}) {
+                indices.push_back(base + i);
+            }
+        }
+
+        std::vector<Texture> textures = {
+            {createSolidTexture(255), "texture_diffuse", ""},
+            {createSolidTexture(255), "texture_specular", ""}
+        };
+
+        meshes.emplace_back(vertices, indices, textures);
+    }
+
+    unsigned int createSolidTexture(unsigned char gray) {
+        unsigned char pixel[4] = {gray, gray, gray, 255};
+        unsigned int id;
+        glGenTextures(1, &id);
+        glBindTexture(GL_TEXTURE_2D, id);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixel);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        return id;
     }
 };
