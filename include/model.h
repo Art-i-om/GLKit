@@ -17,14 +17,14 @@ enum Basic_Model {
 
 class Model {
 public:
-    Model(Basic_Model basic_model) {
+    Model(Basic_Model basic_model, char color) {
         if (basic_model == NONE) {
             std::cout << "Basic model is not loaded (BASIC MODEL = NONE)" << std::endl;
             return;
         }
 
         if (basic_model == CUBE) {
-            loadCubeModel();
+            loadCubeModel(color);
         }
     }
 
@@ -187,7 +187,7 @@ private:
         return textureID;
     }
 
-    void loadCubeModel() {
+    void loadCubeModel(const char& color) {
         struct Face { glm::vec3 n, u, v; };
         const Face faces[6] = {
             {{ 0,  0,  1}, { 1, 0,  0}, {0, 1,  0}}, // front
@@ -218,8 +218,8 @@ private:
         }
 
         std::vector<Texture> textures = {
-            {createSolidTexture(255), "texture_diffuse", ""},
-            {createSolidTexture(255), "texture_specular", ""}
+            {createSolidTexture(color), "texture_diffuse", ""},
+            {createSolidTexture(color), "texture_specular", ""}
         };
 
         meshes.emplace_back(vertices, indices, textures);
