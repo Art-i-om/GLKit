@@ -17,14 +17,14 @@ enum Basic_Model {
 
 class Model {
 public:
-    Model(Basic_Model basic_model, char color) {
+    Model(Basic_Model basic_model, const char& r, const char& g, const char& b) {
         if (basic_model == NONE) {
             std::cout << "Basic model is not loaded (BASIC MODEL = NONE)" << std::endl;
             return;
         }
 
         if (basic_model == CUBE) {
-            loadCubeModel(color);
+            loadCubeModel(r, g, b);
         }
     }
 
@@ -187,7 +187,7 @@ private:
         return textureID;
     }
 
-    void loadCubeModel(const char& color) {
+    void loadCubeModel(const char& r, const char& g, const char& b) {
         struct Face { glm::vec3 n, u, v; };
         const Face faces[6] = {
             {{ 0,  0,  1}, { 1, 0,  0}, {0, 1,  0}}, // front
@@ -218,15 +218,15 @@ private:
         }
 
         std::vector<Texture> textures = {
-            {createSolidTexture(color), "texture_diffuse", ""},
-            {createSolidTexture(color), "texture_specular", ""}
+            {createSolidTexture(r, g, b), "texture_diffuse", ""},
+            {createSolidTexture(r, g, b), "texture_specular", ""}
         };
 
         meshes.emplace_back(vertices, indices, textures);
     }
 
-    unsigned int createSolidTexture(unsigned char gray) {
-        unsigned char pixel[4] = {gray, gray, gray, 255};
+    unsigned int createSolidTexture(unsigned char r, unsigned char g, unsigned char b) {
+        unsigned char pixel[4] = {r, g, b, 255};
         unsigned int id;
         glGenTextures(1, &id);
         glBindTexture(GL_TEXTURE_2D, id);
