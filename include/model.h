@@ -9,12 +9,14 @@
 #include <assimp/postprocess.h>
 #include "mesh.h"
 #include <glad/glad.h>
+#include <glm/gtc/constants.hpp>
 
 #include "color.h"
 
 enum Basic_Model {
     NONE,
-    CUBE
+    CUBE,
+    SPHERE
 };
 
 class Model {
@@ -27,6 +29,9 @@ public:
 
         if (basic_model == CUBE) {
             loadCubeModel(color);
+        }
+        else if (basic_model == SPHERE) {
+            loadSphereModel(color);
         }
     }
 
@@ -216,6 +221,51 @@ private:
 
             for (unsigned int i : {0u, 1u, 2u, 2u, 3u, 0u}) {
                 indices.push_back(base + i);
+            }
+        }
+
+        std::vector<Texture> textures = {
+            {createSolidTexture(color), "texture_diffuse", ""},
+            {createSolidTexture(color), "texture_specular", ""}
+        };
+
+        meshes.emplace_back(vertices, indices, textures);
+    }
+
+    void loadSphereModel(const Color& color, unsigned int stacks = 32, unsigned int sectors = 64) {
+        std::vector<Vertex> vertices;
+        std::vector<unsigned int> indices;
+
+        const float radius = 0.5f;
+        const float pi = glm::pi<float>();
+
+        for (unsigned int i = 0; i <= stacks; i++) {
+            float t = static_cast<float>(i) / stacks;
+            float phi = t * pi;
+
+            for (unsigned int j = 0; j <= sectors; j++) {
+                float s = static_cast<float>(j) / sectors;
+                float theta = s * 2.0f * pi;
+
+                glm::vec3 n(std::sin(phi) * std::sin(theta),
+                    std::cos(phi),
+                    std::sin(phi) * std::cos(theta));
+
+                vertices.push_back({n * radius, n, {s, t}});
+            }
+        }
+
+        for (unsigned int i = 0; i < stacks; i++) {
+            for (unsigned int j = 0; j < sectors; j++) {
+                unsigned int a = i * (sectors + 1) + j;
+                unsigned int b = a + sectors + 1;
+
+                if (i != 0) {
+                    indices.insert(indices.end(), {a, b, a + 1});
+                }
+                if (i != stacks - 1) {
+                    indices.insert(indices.end(), {a + 1, b, b + 1});
+                }
             }
         }
 
