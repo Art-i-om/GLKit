@@ -4,8 +4,6 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "../cmake-build-debug/_deps/assimp-src/code/Common/Win32DebugLogStream.h"
-
 enum ProjectionType {
     ORTHOGRAPHIC,
     PERSPECTIVE
