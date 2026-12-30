@@ -4,6 +4,13 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
+#include "../cmake-build-debug/_deps/assimp-src/code/Common/Win32DebugLogStream.h"
+
+enum ProjectionType {
+    ORTHOGRAPHIC,
+    PERSPECTIVE
+};
+
 enum Camera_Movement {
     FORWARD,
     BACKWARD,
@@ -19,6 +26,33 @@ const float ZOOM = 45.0f;
 
 class Camera {
 private:
+    ProjectionType projectionType = ORTHOGRAPHIC;
+    float orthoScale = 2.0f;
+    float fov = 45.0f;
+
+    float nearPlane = 0.1f;
+    float farPlane = 100.0f;
+
+    glm::mat4 getOrthographicProjection(float aspect) const {
+        return glm::ortho(
+            -orthoScale * aspect,
+            orthoScale * aspect,
+            -orthoScale,
+            orthoScale,
+            nearPlane,
+            farPlane
+        );
+    }
+
+    glm::mat4 getPerspectiveProjection(float aspect) const {
+        return glm::perspective(
+            glm::radians(fov),
+            aspect,
+            nearPlane,
+            farPlane
+        );
+    }
+
     void updateCameraVectors() {
         glm::vec3 front;
         front.x = cos(glm::radians(Yaw)) * cos(glm::radians(Pitch));
@@ -109,5 +143,17 @@ public:
         if (Zoom > 45.0f) {
             Zoom = 45.0f;
         }
+    }
+
+    glm::mat4 getProjection(float aspect) const {
+        if (projectionType == ORTHOGRAPHIC) {
+            return getOrthographicProjection(aspect);
+        }
+
+        return getPerspectiveProjection(aspect);
+    }
+
+    void setProjectionType(ProjectionType type) {
+        projectionType = type;
     }
 };
